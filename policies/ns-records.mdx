@@ -1,0 +1,90 @@
+---
+title: "NS records policy"
+description: "NS records require a donation to Open Domains. Learn how to become eligible and what restrictions apply."
+---
+
+NS records allow you to delegate a subdomain to your own nameservers, giving you full control over DNS for that subdomain. Because of the additional trust and infrastructure required, NS records are subject to a separate eligibility requirement.
+
+## Donation requirement
+
+As of **4 September 2024**, NS records are available to users who make a donation to Open Domains.
+
+<Info>
+  Users who already had an NS record in place prior to November 2024 are unaffected by this policy change and do not need to donate to retain their existing records.
+</Info>
+
+To become eligible, make a donation at:
+
+**[donate.stripe.com/cN2eYpaDl4NR21qaEE](https://donate.stripe.com/cN2eYpaDl4NR21qaEE)**
+
+There is no minimum donation amount. Any contribution makes you eligible to request NS records.
+
+## Eligibility does not guarantee approval
+
+Donating makes you eligible to request NS records, but it does not guarantee that your request will be approved. The Open Domains team retains sole discretion over whether to grant NS record requests.
+
+<Warning>
+  Do not assume your pull request will be merged simply because you have donated. The team may decline any request for any reason.
+</Warning>
+
+## When NS records make sense
+
+NS records are most useful when you want to manage DNS for your subdomain yourself — for example:
+
+- You run your own authoritative nameservers
+- You use a DNS provider that is not Cloudflare
+- You need advanced DNS features (such as DNSSEC, split-horizon DNS, or custom TTLs) that are not available through the standard Open Domains registration
+
+If you only need to point your subdomain to an IP address, CNAME, or similar record, you do not need NS records.
+
+## Technical restrictions
+
+NS records have the following technical restrictions enforced by the Open Domains codebase:
+
+- **NS values must be valid hostnames.** IP addresses are not accepted as nameserver values.
+- **NS records cannot coexist with other record types** in the same domain file — with the exception of DS records, which may be used alongside NS records to support DNSSEC.
+
+<Note>
+  If your file contains NS records, you cannot also add A, AAAA, CNAME, MX, TXT, or other record types in the same file.
+</Note>
+
+## How to request NS records
+
+<Steps>
+  <Step title="Make a donation">
+    Donate at [donate.stripe.com/cN2eYpaDl4NR21qaEE](https://donate.stripe.com/cN2eYpaDl4NR21qaEE). Keep a record of your donation (such as a receipt or confirmation email).
+  </Step>
+  <Step title="Fork the repository">
+    Fork [open-domains/register](https://github.com/open-domains/register) on GitHub if you have not already.
+  </Step>
+  <Step title="Create your registration file">
+    Add a JSON file to the `/domains` folder with your NS records. See the [JSON schema reference](/reference/json-schema) for the correct format.
+  </Step>
+  <Step title="Submit a pull request">
+    Open a pull request. Include proof of your donation in the PR description (for example, a link to or screenshot of your donation receipt).
+  </Step>
+  <Step title="Wait for review">
+    The team will review your request. Approval is at their discretion.
+  </Step>
+</Steps>
+
+## DS records
+
+DS (Delegation Signer) records are permitted alongside NS records to support DNSSEC. They are the only record type that can coexist with NS records in a domain file.
+
+---
+
+<Columns cols={2}>
+  <Card title="Terms and conditions" icon="file-text" href="/policies/terms">
+    Full terms governing use of Open Domains.
+  </Card>
+  <Card title="DNS records guide" icon="server" href="/guides/dns-records">
+    Overview of all supported DNS record types.
+  </Card>
+  <Card title="JSON schema reference" icon="file-code" href="/reference/json-schema">
+    Full reference for the registration file format.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Register your first subdomain.
+  </Card>
+</Columns>

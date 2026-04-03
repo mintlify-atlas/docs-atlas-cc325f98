@@ -1,0 +1,116 @@
+---
+title: "Cloudflare proxy"
+description: "How the Cloudflare proxy works, how to enable or disable it, and which features are available when proxied."
+---
+
+All Open Domains subdomains are managed through Cloudflare. By default, DNS records are **proxied through Cloudflare**, which means your origin IP is hidden and traffic passes through Cloudflare's network before reaching your server.
+
+You can opt out of proxying by setting `"proxied": false` in your registration file.
+
+## What the proxy does
+
+When proxying is enabled, Cloudflare acts as a reverse proxy between visitors and your server. This provides:
+
+<Columns cols={2}>
+  <Card title="SSL/TLS termination" icon="lock">
+    Cloudflare terminates HTTPS connections and communicates with your origin using Full SSL mode. Visitors always connect over HTTPS.
+  </Card>
+  <Card title="DDoS protection" icon="shield">
+    Cloudflare absorbs and filters volumetric DDoS attacks before they reach your server.
+  </Card>
+  <Card title="Web Application Firewall" icon="shield-halved">
+    The WAF runs at Medium Security Level and blocks common web attacks and malicious bots.
+  </Card>
+  <Card title="Caching" icon="database">
+    Static assets are cached at Cloudflare's edge at Standard caching level with a 4-hour TTL, reducing load on your origin.
+  </Card>
+  <Card title="HSTS" icon="certificate">
+    HTTP Strict Transport Security is enforced, preventing downgrade attacks.
+  </Card>
+  <Card title="Browser integrity check" icon="circle-check">
+    Cloudflare checks browser headers to block common scraping and abuse patterns.
+  </Card>
+</Columns>
+
+## Enabling and disabling the proxy
+
+The proxy is **on by default**. To disable it, add `"proxied": false` to your registration file.
+
+<Tabs>
+  <Tab title="Proxied (default)">
+    ```json
+    {
+      "description": "My personal site",
+      "domain": "is-cool.dev",
+      "subdomain": "mysite",
+      "owner": {
+        "repo": "https://github.com/your-username/my-site",
+        "email": "you@example.com"
+      },
+      "record": {
+        "A": ["76.76.21.21"]
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Not proxied">
+    ```json
+    {
+      "description": "My personal site",
+      "domain": "is-cool.dev",
+      "subdomain": "mysite",
+      "owner": {
+        "repo": "https://github.com/your-username/my-site",
+        "email": "you@example.com"
+      },
+      "proxied": false,
+      "record": {
+        "A": ["76.76.21.21"]
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  `CNAME` and `MX` records support proxying, but `SRV`, `CAA`, `TXT`, and `NS` records are always DNS-only — the proxy setting has no effect on them.
+</Note>
+
+## Domain settings
+
+The following settings apply to all Open Domains subdomains. Settings marked with an asterisk (\*) only take effect when the subdomain is proxied.
+
+| Setting | Value |
+|---------|-------|
+| PSL (Public Suffix List) | Enabled |
+| DNSSEC | Enabled |
+| Email routing | Enabled |
+| SSL/TLS mode | Full |
+| Always Use HTTPS \* | Enabled |
+| HSTS \* | Enabled |
+| Minimum TLS version \* | 1.2 |
+| TLS 1.3 \* | Enabled |
+| WAF security level \* | Medium |
+| Browser integrity check \* | Enabled |
+| Caching level \* | Standard, 4 hours |
+
+## Proxied vs. not proxied
+
+| Feature | Proxied | Not proxied |
+|---------|---------|-------------|
+| Origin IP hidden | Yes | No |
+| SSL/TLS (HTTPS) | Cloudflare handles it | You must configure it on your server |
+| DDoS protection | Yes | No |
+| WAF | Yes | No |
+| Caching | Yes | No |
+| HSTS | Yes | No |
+| Raw TCP/UDP | No | Yes |
+| Custom port access | No | Yes |
+
+<Tip>
+  If you need to run a service on a non-HTTP port (such as a game server or SSH), set `"proxied": false`. The proxy only supports HTTP and HTTPS traffic.
+</Tip>
+
+<Warning>
+  Disabling the proxy exposes your server's real IP address to the public. If privacy or DDoS protection is important for your use case, keep the proxy enabled.
+</Warning>

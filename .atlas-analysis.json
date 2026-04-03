@@ -1,0 +1,75 @@
+{
+  "projectType": "general",
+  "projectName": "Open Domains",
+  "projectDescription": "A community-run free subdomain registration service offering subdomains under multiple domains for personal sites, open-source projects, and more via GitHub pull requests.",
+  "theme": "palm",
+  "primaryColor": "#6366F1",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/dns-records",
+              "guides/cloudflare-proxy",
+              "guides/wildcard-subdomains",
+              "guides/nested-subdomains",
+              "guides/managing-your-domain"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/available-domains",
+              "reference/json-schema",
+              "reference/domain-settings",
+              "reference/reserved-subdomains"
+            ]
+          },
+          {
+            "group": "Policies",
+            "pages": [
+              "policies/terms",
+              "policies/acceptable-use",
+              "policies/ns-records",
+              "policies/reporting-abuse"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Free subdomains under multiple domains (is-cool.dev, is-not-a.dev, is-local.org, is-a-fullstack.dev, localplayer.dev)",
+    "GitHub pull request-based registration workflow",
+    "Cloudflare DNS management with DNSSEC, HSTS, and WAF support",
+    "Support for A, AAAA, CNAME, MX, TXT, CAA, SRV, NS, and PTR records",
+    "Public Suffix List (PSL) registration for all domains",
+    "Cloudflare proxy support with SSL/TLS, caching, and DDoS protection",
+    "Wildcard subdomain support",
+    "Nested subdomain support for registered owners"
+  ],
+  "publicApiSurface": [
+    "domains/<subdomain>.<domain>.json — subdomain registration file format",
+    "record.A — IPv4 address records (array of strings)",
+    "record.AAAA — IPv6 address records (array of strings)",
+    "record.CNAME — canonical name record (string, cannot combine with other records)",
+    "record.MX — mail exchange records (array of hostnames)",
+    "record.TXT — text records (string or array of strings)",
+    "record.CAA — certification authority authorization records (array of {flags, tag, value})",
+    "record.SRV — service records (array of {priority, weight, port, target})",
+    "record.NS — nameserver records (array of hostnames, donators only)",
+    "proxied — boolean to enable/disable Cloudflare proxy"
+  ]
+}

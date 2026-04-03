@@ -1,0 +1,117 @@
+---
+title: "Managing your domain"
+description: "How to update DNS records, remove a subdomain, and troubleshoot common issues with your Open Domains registration."
+---
+
+After your subdomain is registered, all changes go through the same process as the initial registration: edit the JSON file in the repository and open a pull request.
+
+## Updating DNS records
+
+To change any DNS record — for example, pointing your subdomain to a new IP address or adding a TXT record — edit your registration file and submit it as a pull request.
+
+<Steps>
+  <Step title="Fork and clone the repository">
+    If you already have a fork, sync it with the upstream repository first to avoid conflicts.
+  </Step>
+  <Step title="Edit your registration file">
+    Open `/domains/<subdomain>.<domain>.json` and make your changes to the `record` object.
+
+    ```json
+    {
+      "description": "My personal site",
+      "domain": "is-cool.dev",
+      "subdomain": "mysite",
+      "owner": {
+        "repo": "https://github.com/your-username/my-site",
+        "email": "you@example.com"
+      },
+      "record": {
+        "A": ["198.51.100.99"]
+      }
+    }
+    ```
+  </Step>
+  <Step title="Open a pull request">
+    Commit the change and open a pull request against the main repository. Fill out the PR checklist completely.
+  </Step>
+  <Step title="Wait for propagation">
+    After your PR is merged, DNS changes take effect within 5–15 minutes. In rare cases, full propagation can take up to 24 hours depending on resolver caches.
+  </Step>
+</Steps>
+
+## Removing a subdomain
+
+To delete your subdomain entirely, remove the registration file from the `/domains` directory and submit the deletion as a pull request.
+
+<Steps>
+  <Step title="Fork and clone the repository">
+    Sync your fork with the upstream repository if needed.
+  </Step>
+  <Step title="Delete your registration file">
+    Remove `/domains/<subdomain>.<domain>.json` from the repository.
+  </Step>
+  <Step title="Open a pull request">
+    Commit the deletion and open a pull request. Note in the PR description that this is a subdomain removal.
+  </Step>
+</Steps>
+
+<Warning>
+  Removing the file permanently deletes your subdomain. The name may be claimed by someone else after deletion. There is no recovery process.
+</Warning>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="My subdomain is not resolving after the PR was merged">
+    DNS changes take 5–15 minutes to propagate after a PR is merged. In rare cases, propagation can take up to 24 hours due to resolver caches downstream of Cloudflare.
+
+    To check whether the record is live, use a DNS lookup tool targeting Cloudflare's resolver (`1.1.1.1`):
+
+    ```bash
+    dig @1.1.1.1 mysite.is-cool.dev
+    ```
+
+    If the record appears correctly there but not in your browser, your local resolver may be caching an older result.
+  </Accordion>
+  <Accordion title="CNAME record is not working">
+    The `CNAME` value must be a bare hostname only. Common mistakes:
+
+    - Do not include the protocol: `your-username.github.io`, not `https://your-username.github.io`
+    - Do not include a trailing slash: `your-username.github.io`, not `your-username.github.io/`
+    - `CNAME` cannot be combined with any other record type. If you have other records alongside a `CNAME`, validation will fail.
+  </Accordion>
+  <Accordion title="A or AAAA record was rejected">
+    A and AAAA records must use publicly routable IP addresses. The following ranges are not accepted:
+
+    **IPv4 private ranges:**
+    - `10.0.0.0/8`
+    - `172.16.0.0/12`
+    - `192.168.0.0/16`
+    - `127.0.0.0/8` (loopback)
+    - `169.254.0.0/16` (link-local)
+
+    **IPv6 private ranges:**
+    - `fc00::/7` (unique local)
+    - `fe80::/10` (link-local)
+    - `::1` (loopback)
+    - `2001:db8::/32` (documentation)
+
+    Use the public IP address assigned to your server or hosting provider.
+  </Accordion>
+  <Accordion title="My pull request was closed automatically">
+    Pull requests are closed automatically if the PR checklist is incomplete or if automated validation fails. Check the PR comments for the specific error, fix the issue in your registration file, and open a new pull request.
+  </Accordion>
+  <Accordion title="I need to transfer my subdomain to someone else">
+    There is no automated transfer process. The new owner should open a pull request updating the `owner.repo` and `owner.email` fields. Include a note in the PR description confirming that both parties have agreed to the transfer.
+  </Accordion>
+</AccordionGroup>
+
+## Getting help
+
+If you have a general question or need assistance with your registration, contact the Open Domains team at **help@open-domains.net**.
+
+For issues with the repository or to report abuse, see the [reporting abuse policy](/policies/reporting-abuse).
+
+<Tip>
+  Before contacting support, check the [JSON schema reference](/reference/json-schema) to verify your registration file is formatted correctly, and review the [DNS records guide](/guides/dns-records) to confirm the record types you are using are supported.
+</Tip>

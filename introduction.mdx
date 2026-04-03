@@ -1,0 +1,54 @@
+---
+title: "Introduction"
+description: "Open Domains provides free subdomains for personal sites, open-source projects, and more — powered by Cloudflare and registered on the Public Suffix List."
+---
+
+Open Domains is a community-run service that gives you a free subdomain under one of several shared domains. Registration works entirely through GitHub pull requests: add a JSON file, open a PR, and your subdomain is live within minutes of merging.
+
+## Available domains
+
+| Domain | Best for |
+|--------|----------|
+| `*.is-cool.dev` | General-purpose personal sites |
+| `*.is-not-a.dev` | Creative and playful uses |
+| `*.is-local.org` | Local and community projects |
+| `*.is-a-fullstack.dev` | Full-stack developer portfolios |
+| `*.localplayer.dev` | Gaming and player sites |
+
+## Key features
+
+<Columns cols={2}>
+  <Card title="Free and open" icon="circle-dollar-to-slot">
+    No fees, no accounts, no lock-in. Every subdomain is registered through a public GitHub pull request.
+  </Card>
+  <Card title="GitHub-based workflow" icon="github">
+    Registration, updates, and deletions all happen through pull requests on the [open-domains/register](https://github.com/open-domains/register) repository.
+  </Card>
+  <Card title="Cloudflare-powered" icon="shield">
+    All domains run through Cloudflare. Enable the proxy on your subdomain to get SSL, DDoS protection, WAF, and caching for free.
+  </Card>
+  <Card title="PSL-registered with DNSSEC" icon="lock">
+    All domains are listed on the [Public Suffix List](https://publicsuffix.org/) and have DNSSEC enabled, giving your subdomain stronger isolation and security.
+  </Card>
+</Columns>
+
+<Note>
+  NS records are available for donors only. All other record types — A, AAAA, CNAME, MX, TXT, CAA, SRV — are free for everyone.
+</Note>
+
+## Explore
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Register your first subdomain in a few steps.
+  </Card>
+  <Card title="Available domains" icon="globe" href="/reference/available-domains">
+    Browse all domains and their settings.
+  </Card>
+  <Card title="JSON schema reference" icon="file-code" href="/reference/json-schema">
+    Full reference for the registration file format.
+  </Card>
+  <Card title="Terms of service" icon="scroll" href="/policies/terms">
+    Read the terms before submitting your registration.
+  </Card>
+</CardGroup>

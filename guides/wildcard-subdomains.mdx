@@ -1,0 +1,106 @@
+---
+title: "Wildcard subdomains"
+description: "How to register a wildcard subdomain on Open Domains, including requirements, format, and limitations."
+---
+
+A wildcard subdomain matches any label at a given level of the domain hierarchy. For example, registering `*.myapp.is-cool.dev` means that `api.myapp.is-cool.dev`, `dashboard.myapp.is-cool.dev`, `staging.myapp.is-cool.dev`, and any other prefix will all resolve using the same DNS record.
+
+## Use cases
+
+Wildcards are suited to a specific class of applications:
+
+<Columns cols={2}>
+  <Card title="Multi-tenant SaaS" icon="users">
+    Give each tenant their own subdomain automatically, such as `tenant1.myapp.is-cool.dev` and `tenant2.myapp.is-cool.dev`.
+  </Card>
+  <Card title="Dynamic environments" icon="arrows-rotate">
+    Generate preview or staging environments on demand without registering each subdomain individually.
+  </Card>
+  <Card title="Localized routing" icon="globe">
+    Route traffic by region or language using dynamic subdomain prefixes.
+  </Card>
+  <Card title="User subdomains" icon="user">
+    Assign each user a personal subdomain under your application's domain.
+  </Card>
+</Columns>
+
+## Requirements
+
+Wildcard registrations are subject to stricter review than standard registrations.
+
+<Warning>
+  Your pull request description must include a **very clear and detailed explanation** of why a wildcard is necessary for your use case. Pull requests with vague or insufficient justification will be closed.
+</Warning>
+
+You must demonstrate that:
+- A wildcard is genuinely required and cannot be replaced with individual subdomain registrations.
+- Your application actively uses dynamic subdomains (not just a theoretical future need).
+- You have control over the origin server that will handle the wildcard traffic.
+
+## File naming
+
+The registration file for a wildcard subdomain uses a literal asterisk in the filename:
+
+```
+*.myapp.is-cool.dev.json
+```
+
+Place this file in the `/domains` directory of the repository, alongside standard registration files.
+
+## Example registration
+
+```json
+{
+  "description": "Wildcard subdomain for myapp — each user receives a unique subdomain (e.g. alice.myapp.is-cool.dev) routed to our multi-tenant application server. Wildcards are required because subdomains are generated dynamically at account creation time.",
+  "domain": "is-cool.dev",
+  "subdomain": "*.myapp",
+  "owner": {
+    "repo": "https://github.com/your-username/myapp",
+    "email": "you@example.com"
+  },
+  "record": {
+    "A": ["198.51.100.42"]
+  }
+}
+```
+
+<Note>
+  The `description` field in the JSON file should also explain the wildcard requirement clearly. Reviewers read both the file and the pull request description.
+</Note>
+
+## Limitations and considerations
+
+<AccordionGroup>
+  <Accordion title="Cloudflare proxy and wildcards">
+    Wildcard subdomains can be proxied through Cloudflare. The same proxy settings and domain configuration described in the [Cloudflare proxy guide](/guides/cloudflare-proxy) apply. However, Cloudflare's free-tier wildcard certificate coverage may have restrictions — ensure your SSL/TLS setup is compatible.
+  </Accordion>
+  <Accordion title="Nested wildcards are not supported">
+    You cannot register a wildcard beneath another wildcard (e.g., `*.*.myapp.is-cool.dev`). Only a single wildcard level is permitted.
+  </Accordion>
+  <Accordion title="Wildcards do not block individual registrations">
+    Another user could still register `specific.myapp.is-cool.dev` as a separate subdomain. If that would be a problem for your application, note it in your pull request.
+  </Accordion>
+  <Accordion title="NS records and wildcards">
+    If you need DNS delegation via NS records for your wildcard, NS records are available to donors only. See the [NS records policy](/policies/ns-records) for details.
+  </Accordion>
+</AccordionGroup>
+
+## Registering a wildcard
+
+<Steps>
+  <Step title="Fork the repository">
+    Fork [open-domains/register](https://github.com/open-domains/register) and clone it locally.
+  </Step>
+  <Step title="Create the registration file">
+    Create a file named `*.yoursubdomain.yourdomain.json` in the `/domains` directory. Use the example above as a template and fill in your real details.
+  </Step>
+  <Step title="Write a detailed justification">
+    In the `description` field and in your pull request body, explain specifically why your use case requires a wildcard subdomain.
+  </Step>
+  <Step title="Open a pull request">
+    Submit a pull request against the main repository. Complete the PR checklist fully — incomplete PRs are closed without review.
+  </Step>
+  <Step title="Wait for review">
+    Wildcard registrations receive additional scrutiny. Be prepared to answer follow-up questions from maintainers.
+  </Step>
+</Steps>

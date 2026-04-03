@@ -1,0 +1,58 @@
+---
+title: 'Available domains'
+description: 'All domains available for subdomain registration through Open Domains.'
+---
+
+Open Domains supports subdomain registration across several root domains. Each domain is managed through Cloudflare with consistent security and performance settings.
+
+## Domains
+
+<Columns cols={2}>
+  <Card title="*.is-a-fullstack.dev" icon="globe" href="https://is-a-fullstack.dev">
+    For fullstack developers and projects.
+  </Card>
+  <Card title="*.is-cool.dev" icon="globe" href="https://is-cool.dev">
+    For developers and projects that are cool.
+  </Card>
+  <Card title="*.is-local.org" icon="globe" href="https://is-local.org">
+    For local-first projects and apps.
+  </Card>
+  <Card title="*.is-not-a.dev" icon="globe" href="https://is-not-a.dev">
+    For projects that defy simple categorization.
+  </Card>
+  <Card title="*.localplayer.dev" icon="globe" href="https://localplayer.dev">
+    For local player and gaming projects.
+  </Card>
+</Columns>
+
+<Warning>
+  **open-comm.org is shutting down on 2026-07-22** due to low usage. If you have a subdomain on `open-comm.org`, migrate to another available domain before this date.
+</Warning>
+
+## Domain reference table
+
+| Domain | Website | PSL | DNSSEC | Email support |
+|--------|---------|-----|--------|---------------|
+| `is-a-fullstack.dev` | [is-a-fullstack.dev](https://is-a-fullstack.dev) | ✅ | ✅ | ✅ |
+| `is-cool.dev` | [is-cool.dev](https://is-cool.dev) | ✅ | ✅ | ✅ |
+| `is-local.org` | [is-local.org](https://is-local.org) | ✅ | ✅ | ✅ |
+| `is-not-a.dev` | [is-not-a.dev](https://is-not-a.dev) | ✅ | ✅ | ✅ |
+| `localplayer.dev` | [localplayer.dev](https://localplayer.dev) | ✅ | ✅ | ✅ |
+
+## Public Suffix List (PSL) registration
+
+All Open Domains domains are registered on the [Public Suffix List](https://publicsuffix.org/). This has important implications for your subdomain:
+
+**What PSL registration means for you:**
+
+- **Cookie isolation** — Cookies set on `your-name.is-cool.dev` are not accessible to `other-project.is-cool.dev`. Each subdomain is treated as its own registrable domain.
+- **Browser security** — Browsers apply the same origin isolation rules they use for top-level domains. Your subdomain gets the same privacy protections as a domain you own outright.
+- **HSTS preloading** — PSL registration is a prerequisite for HSTS preload list inclusion, which ensures HTTPS is always used.
+
+<Note>
+  PSL registration is verified using a `_psl` TXT record challenge. This record is reserved and maintained by the Open Domains project — you do not need to create it.
+</Note>
+
+## Choosing a domain
+
+Pick a domain that fits your project's identity. All domains offer identical infrastructure, security settings, and support for the same DNS record types. See [domain settings](/reference/domain-settings) for the full configuration that applies to every domain.

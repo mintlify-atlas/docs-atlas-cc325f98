@@ -1,0 +1,83 @@
+---
+title: 'Reserved subdomains'
+description: 'Subdomains that are reserved by Open Domains for infrastructure and cannot be registered.'
+---
+
+Some subdomains on every Open Domains domain are reserved for project infrastructure, security verification, and service operation. Submitting a pull request that tries to register a reserved subdomain will be rejected.
+
+## Why subdomains are reserved
+
+Reserved subdomains fall into a few categories:
+
+- **Root domain records** — DNS records at the domain apex (`is-cool.dev` itself, not a subdomain of it).
+- **WWW records** — The `www` prefix on each domain is reserved for the project's own web presence.
+- **PSL verification** — The `_psl` subdomain is used to verify Public Suffix List registration. This record must remain under project control.
+- **GitHub Pages verification** — The `_github-pages-challenge-open-domains` subdomain is used by GitHub to verify domain ownership for the `open-domains` GitHub organization. This cannot be overwritten.
+- **Wildcard records** — Wildcard DNS entries (`*.is-cool.dev`) at the root level are reserved to prevent blanket overrides of subdomain resolution.
+
+## Reserved subdomain list
+
+### Root domain records
+
+These files define DNS for the domain apex itself:
+
+- `is-a-fullstack.dev.json`
+- `is-cool.dev.json`
+- `is-local.org.json`
+- `is-not-a.dev.json`
+- `localplayer.dev.json`
+
+### WWW records
+
+The `www` prefix is reserved on all domains:
+
+- `www.is-a-fullstack.dev.json`
+- `www.is-cool.dev.json`
+- `www.is-local.org.json`
+- `www.is-not-a.dev.json`
+- `www.localplayer.dev.json`
+
+### PSL challenge records
+
+Used to verify Public Suffix List registration:
+
+- `_psl.is-a-fullstack.dev.json`
+- `_psl.is-cool.dev.json`
+- `_psl.is-local.org.json`
+- `_psl.is-not-a.dev.json`
+- `_psl.localplayer.dev.json`
+
+### GitHub Pages challenge records
+
+Used to verify domain ownership for the `open-domains` GitHub organization:
+
+- `_github-pages-challenge-open-domains.is-a-fullstack.dev.json`
+- `_github-pages-challenge-open-domains.is-cool.dev.json`
+- `_github-pages-challenge-open-domains.is-local.org.json`
+- `_github-pages-challenge-open-domains.is-not-a.dev.json`
+- `_github-pages-challenge-open-domains.localplayer.dev.json`
+
+### Wildcard records
+
+Root-level wildcard entries are reserved to protect subdomain resolution:
+
+- `*.is-cool.dev.json`
+- `*.is-a-fullstack.dev.json`
+
+<Note>
+  Wildcard subdomains under your own subdomain are not affected by this restriction. For example, registering `*.my-project.is-cool.dev` is allowed if the project grants access — see the [wildcard subdomains guide](/guides/wildcard-subdomains).
+</Note>
+
+## What to do if your subdomain is reserved
+
+If the subdomain you want is reserved, you have a few options:
+
+1. **Choose a different subdomain** — Try a variation of your desired name. For example, if `www` is taken, use your project name directly.
+
+2. **Choose a different domain** — The same subdomain may not be reserved across all available domains. Check the full list of [available domains](/reference/available-domains).
+
+3. **Open an issue** — If you believe a subdomain should not be reserved, or you have a specific use case that requires it, open an issue on the [open-domains/register](https://github.com/open-domains/register/issues) repository to discuss with the maintainers.
+
+<Warning>
+  Pull requests that attempt to register reserved subdomains will be closed without merging. Check this list before submitting your registration.
+</Warning>

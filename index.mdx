@@ -1,97 +1,70 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Open Domains"
+description: "Free subdomains for personal sites, open-source projects, and more."
 ---
 
-## Setting up
+Open Domains provides free subdomains under several community-managed domains. Register your subdomain by submitting a JSON file through a GitHub pull request — no accounts, no fees, no lock-in.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Register your first subdomain in minutes with a GitHub pull request.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Available domains" icon="globe" href="/reference/available-domains">
+    Browse the domains available for free subdomain registration.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="DNS records guide" icon="server" href="/guides/dns-records">
+    Learn which record types are supported and how to configure them.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="JSON schema reference" icon="file-code" href="/reference/json-schema">
+    Full reference for the registration file format.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How it works
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Fork the repository">
+    Star and fork the [open-domains/register](https://github.com/open-domains/register) repository on GitHub.
+  </Step>
+  <Step title="Create your registration file">
+    Add a JSON file to the `/domains` folder named `<subdomain>.<domain>.json` with your DNS records and owner information.
+  </Step>
+  <Step title="Submit a pull request">
+    Open a pull request against the main repository. Fill out the PR checklist completely — incomplete PRs are closed automatically.
+  </Step>
+  <Step title="Wait for review and propagation">
+    Once merged, your subdomain goes live within 5–15 minutes (up to 24 hours in rare cases).
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Available domains
 
-## Need inspiration?
+| Domain | Description |
+|--------|-------------|
+| `*.is-a-fullstack.dev` | For full-stack developers |
+| `*.is-cool.dev` | General-purpose subdomains |
+| `*.is-local.org` | For local and community projects |
+| `*.is-not-a.dev` | For creative and fun uses |
+| `*.localplayer.dev` | For gaming and player sites |
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  NS records are available for donors only. All other record types are free for everyone.
+  See the [NS records policy](/policies/ns-records) for details.
+</Note>
+
+## Explore the docs
+
+<CardGroup cols={2}>
+  <Card title="Cloudflare proxy" icon="shield" href="/guides/cloudflare-proxy">
+    Enable SSL, WAF, caching, and DDoS protection via Cloudflare's proxy.
+  </Card>
+  <Card title="Wildcard subdomains" icon="asterisk" href="/guides/wildcard-subdomains">
+    Register wildcard subdomains for multi-tenant or dynamic apps.
+  </Card>
+  <Card title="Nested subdomains" icon="sitemap" href="/guides/nested-subdomains">
+    Create subdomains beneath your existing subdomain.
+  </Card>
+  <Card title="Domain settings" icon="gear" href="/reference/domain-settings">
+    View security and performance settings for each domain.
+  </Card>
+</CardGroup>

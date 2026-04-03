@@ -1,0 +1,319 @@
+---
+title: 'JSON schema'
+description: 'Complete reference for the registration file format used to register subdomains with Open Domains.'
+---
+
+Each subdomain registration is a JSON file in the `domains/` directory of the [open-domains/register](https://github.com/open-domains/register) repository.
+
+## File naming
+
+Name your file using this pattern:
+
+```
+<subdomain>.<domain>.json
+```
+
+**Examples:**
+- `my-project.is-cool.dev.json`
+- `portfolio.is-not-a.dev.json`
+- `api.localplayer.dev.json`
+
+Both `subdomain` and `domain` must be **lowercase**.
+
+## Complete example
+
+```json
+{
+    "description": "Project Description",
+    "domain": "is-not-a.dev",
+    "subdomain": "example",
+
+    "owner": {
+        "repo": "https://github.com/username/repo",
+        "email": "hello@example.com"
+    },
+
+    "record": {
+        "A": ["1.1.1.1", "1.0.0.1"],
+        "AAAA": ["2606:4700:3037::6815:1515"],
+        "CNAME": "example.com",
+        "MX": ["mx1.example.com", "mx2.example.com"],
+        "TXT": ["example_verification=1234567890"],
+        "CAA": [
+            { "flags": 0, "tag": "issue", "value": "letsencrypt.org" },
+            { "flags": 0, "tag": "issuewild", "value": "sectigo.com" }
+        ],
+        "SRV": [
+            { "priority": 10, "weight": 60, "port": 5060, "target": "sipserver.example.com" },
+            { "priority": 20, "weight": 10, "port": 5061, "target": "sipbackup.example.com" }
+        ]
+    },
+
+    "proxied": false
+}
+```
+
+<Warning>
+  The example above shows all possible record types together for illustration. In practice, `CNAME` cannot be combined with `A`, `AAAA`, `MX`, or other record types. Use only the record types you need.
+</Warning>
+
+## Fields
+
+<ParamField path="description" type="string" required>
+  A short description of your project or website. This is used by maintainers to understand the purpose of your subdomain.
+</ParamField>
+
+<ParamField path="domain" type="string" required>
+  The root domain you are registering under. Must match one of the [available domains](/reference/available-domains) exactly and be lowercase.
+
+  **Example:** `"is-cool.dev"`
+</ParamField>
+
+<ParamField path="subdomain" type="string" required>
+  The subdomain prefix you want. Must be lowercase. This combines with `domain` to form your full hostname.
+
+  **Example:** `"my-project"` → `my-project.is-cool.dev`
+</ParamField>
+
+<ParamField path="owner" type="object" required>
+  Information about the subdomain owner. Used for contact and attribution.
+
+  <Expandable title="properties">
+    <ParamField path="owner.email" type="string" required>
+      A valid email address for the owner. Used to contact you about your registration.
+    </ParamField>
+
+    <ParamField path="owner.repo" type="string">
+      URL of the GitHub repository associated with this subdomain. Must start with `https://github.com/`.
+
+      **Example:** `"https://github.com/username/my-project"`
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="record" type="object" required>
+  DNS records to create for your subdomain. Include only the record types you need.
+
+  <Expandable title="properties">
+    <ParamField path="record.A" type="string[]">
+      One or more public IPv4 addresses. Use for pointing your subdomain to a server.
+
+      - Must be public (non-private) IPv4 addresses
+      - Cannot be combined with `CNAME`
+
+      ```json
+      "A": ["203.0.113.1", "203.0.113.2"]
+      ```
+    </ParamField>
+
+    <ParamField path="record.AAAA" type="string[]">
+      One or more public IPv6 addresses.
+
+      - Must be public (non-private) IPv6 addresses
+      - Cannot be combined with `CNAME`
+
+      ```json
+      "AAAA": ["2606:4700:3037::6815:1515"]
+      ```
+    </ParamField>
+
+    <ParamField path="record.CNAME" type="string">
+      A hostname to alias your subdomain to. Use for services like GitHub Pages, Netlify, or Vercel.
+
+      - Must be a valid hostname
+      - Cannot be combined with `A`, `AAAA`, `MX`, `TXT`, or other record types
+
+      ```json
+      "CNAME": "username.github.io"
+      ```
+    </ParamField>
+
+    <ParamField path="record.MX" type="string[]">
+      Mail exchange hostnames for routing email to your subdomain.
+
+      - Must be valid hostnames (not IP addresses)
+      - Cannot be combined with `CNAME`
+
+      ```json
+      "MX": ["mx1.example.com", "mx2.example.com"]
+      ```
+    </ParamField>
+
+    <ParamField path="record.TXT" type="string[]">
+      Text records as an array of strings. Used for domain verification, SPF, DKIM, and other text-based DNS entries.
+
+      ```json
+      "TXT": ["v=spf1 include:_spf.example.com ~all", "example_verification=abc123"]
+      ```
+    </ParamField>
+
+    <ParamField path="record.CAA" type="object[]">
+      Certificate Authority Authorization records. Specify which CAs are allowed to issue certificates for your subdomain.
+
+      Each entry is an object with:
+
+      <Expandable title="CAA record properties">
+        <ParamField path="flags" type="number" required>
+          CAA flags. Typically `0`.
+        </ParamField>
+        <ParamField path="tag" type="string" required>
+          One of `"issue"`, `"issuewild"`, or `"iodef"`.
+        </ParamField>
+        <ParamField path="value" type="string" required>
+          The CA domain or reporting URL.
+        </ParamField>
+      </Expandable>
+
+      ```json
+      "CAA": [
+          { "flags": 0, "tag": "issue", "value": "letsencrypt.org" },
+          { "flags": 0, "tag": "issuewild", "value": "sectigo.com" }
+      ]
+      ```
+    </ParamField>
+
+    <ParamField path="record.SRV" type="object[]">
+      Service locator records. Used for protocols like SIP, XMPP, or other services.
+
+      Each entry is an object with:
+
+      <Expandable title="SRV record properties">
+        <ParamField path="priority" type="number" required>
+          Priority of the target host. Lower values are preferred.
+        </ParamField>
+        <ParamField path="weight" type="number" required>
+          Relative weight for targets with the same priority.
+        </ParamField>
+        <ParamField path="port" type="number" required>
+          TCP or UDP port on which the service is found.
+        </ParamField>
+        <ParamField path="target" type="string" required>
+          Hostname of the machine providing the service.
+        </ParamField>
+      </Expandable>
+
+      ```json
+      "SRV": [
+          { "priority": 10, "weight": 60, "port": 5060, "target": "sipserver.example.com" }
+      ]
+      ```
+    </ParamField>
+
+    <ParamField path="record.NS" type="string[]">
+      Nameserver records. Delegates DNS resolution for your subdomain to your own nameservers.
+
+      - Must be valid hostnames
+      - Cannot be combined with other record types (exception: DS records)
+      - **Available to donors only** — see the [NS records policy](/policies/ns-records)
+
+      ```json
+      "NS": ["ns1.example.com", "ns2.example.com"]
+      ```
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="proxied" type="boolean" default="true">
+  Whether to enable Cloudflare proxy for your subdomain.
+
+  - `true` — Traffic is routed through Cloudflare. You get DDoS protection, caching, HTTPS, and the full [domain settings](/reference/domain-settings).
+  - `false` — DNS-only mode. Records resolve directly to your server. Your origin IP is exposed.
+
+  <Note>
+    When `proxied` is `true`, `A` and `AAAA` records resolve to Cloudflare's IP addresses, not your origin. Set `proxied` to `false` if you need the real IP to be returned in DNS.
+  </Note>
+</ParamField>
+
+## Minimal examples
+
+<Tabs>
+  <Tab title="GitHub Pages">
+    ```json
+    {
+        "description": "My personal site hosted on GitHub Pages",
+        "domain": "is-cool.dev",
+        "subdomain": "myname",
+
+        "owner": {
+            "email": "me@example.com",
+            "repo": "https://github.com/myname/myname.github.io"
+        },
+
+        "record": {
+            "CNAME": "myname.github.io"
+        }
+    }
+    ```
+  </Tab>
+  <Tab title="IP address">
+    ```json
+    {
+        "description": "My VPS running a web app",
+        "domain": "is-not-a.dev",
+        "subdomain": "my-app",
+
+        "owner": {
+            "email": "me@example.com"
+        },
+
+        "record": {
+            "A": ["203.0.113.42"]
+        },
+
+        "proxied": true
+    }
+    ```
+  </Tab>
+  <Tab title="Vercel / Netlify">
+    ```json
+    {
+        "description": "My app deployed on Vercel",
+        "domain": "is-a-fullstack.dev",
+        "subdomain": "my-saas",
+
+        "owner": {
+            "email": "me@example.com",
+            "repo": "https://github.com/myname/my-saas"
+        },
+
+        "record": {
+            "CNAME": "cname.vercel-dns.com"
+        }
+    }
+    ```
+  </Tab>
+  <Tab title="Email + web">
+    ```json
+    {
+        "description": "Project site with custom email",
+        "domain": "is-local.org",
+        "subdomain": "my-project",
+
+        "owner": {
+            "email": "me@example.com"
+        },
+
+        "record": {
+            "A": ["203.0.113.10"],
+            "MX": ["mail.my-project.example.com"],
+            "TXT": ["v=spf1 include:_spf.example.com ~all"]
+        },
+
+        "proxied": false
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Validation rules
+
+| Rule | Detail |
+|------|--------|
+| `CNAME` exclusivity | `CNAME` cannot be used alongside `A`, `AAAA`, `MX`, `TXT`, `CAA`, or `SRV` |
+| `NS` exclusivity | `NS` cannot be combined with other record types (DS records are an exception) |
+| `A` values | Must be public IPv4 addresses |
+| `AAAA` values | Must be public IPv6 addresses |
+| `MX` and `NS` values | Must be valid hostnames, not IP addresses |
+| `CNAME` value | Must be a valid hostname |
+| Case | `subdomain` and `domain` must be lowercase |
+| `owner.repo` | Must start with `https://github.com/` if provided |

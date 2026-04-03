@@ -1,0 +1,112 @@
+---
+title: "Nested subdomains"
+description: "How to register a subdomain beneath an existing subdomain on Open Domains, including requirements and validation rules."
+---
+
+A nested subdomain is a subdomain registered under an existing subdomain rather than directly under a root domain. For example, if `myapp.is-cool.dev` already exists, you can register `api.myapp.is-cool.dev` as a nested subdomain beneath it.
+
+## Requirements
+
+Nested subdomains have strict prerequisites that are validated automatically when your pull request is opened.
+
+<Warning>
+  All three of the following conditions must be met. Pull requests that fail any check are rejected automatically.
+</Warning>
+
+### 1. The parent subdomain must exist
+
+The parent subdomain (`myapp.is-cool.dev` in the example above) must already be registered in the repository. You cannot create a nested subdomain for a parent that does not exist.
+
+### 2. The parent subdomain must not have NS records
+
+If the parent subdomain uses `NS` records (DNS delegation), nested subdomains cannot be registered beneath it. NS delegation hands DNS control to external nameservers, so Open Domains cannot manage records under that label.
+
+### 3. The owner email must match
+
+The `owner.email` in the nested subdomain's registration file must match the `owner.email` in the parent subdomain's registration file. You can only nest under a subdomain you own.
+
+## File naming
+
+The registration file for a nested subdomain uses the full nested name:
+
+```
+api.myapp.is-cool.dev.json
+```
+
+Place this file in the `/domains` directory alongside the parent's registration file (`myapp.is-cool.dev.json`).
+
+## Example
+
+Suppose `myapp.is-cool.dev.json` already exists with the following content:
+
+```json
+{
+  "description": "My application",
+  "domain": "is-cool.dev",
+  "subdomain": "myapp",
+  "owner": {
+    "repo": "https://github.com/your-username/myapp",
+    "email": "you@example.com"
+  },
+  "record": {
+    "A": ["198.51.100.1"]
+  }
+}
+```
+
+To register `api.myapp.is-cool.dev`, create `api.myapp.is-cool.dev.json` with a matching owner email:
+
+```json
+{
+  "description": "API server for myapp",
+  "domain": "is-cool.dev",
+  "subdomain": "api.myapp",
+  "owner": {
+    "repo": "https://github.com/your-username/myapp",
+    "email": "you@example.com"
+  },
+  "record": {
+    "A": ["198.51.100.2"]
+  }
+}
+```
+
+<Note>
+  The `subdomain` field in the JSON file reflects the full path beneath the domain — in this case `api.myapp`, not just `api`.
+</Note>
+
+## Validation rules
+
+The automated test suite enforces the following checks on every pull request:
+
+<AccordionGroup>
+  <Accordion title="Nested subdomains should not exist without a valid parent domain">
+    If you try to register `api.myapp.is-cool.dev` but `myapp.is-cool.dev.json` does not exist in the repository, the validation will fail and your PR will not be merged.
+  </Accordion>
+  <Accordion title="Nested subdomains should not exist if the parent domain has NS records">
+    If `myapp.is-cool.dev.json` uses `NS` records, no nested subdomains can be registered beneath `myapp.is-cool.dev`. This applies even if you own the parent domain.
+  </Accordion>
+  <Accordion title="Owner email must match the parent">
+    The `owner.email` field is compared between the nested file and the parent file. A mismatch will cause the validation to fail.
+  </Accordion>
+</AccordionGroup>
+
+## Registering a nested subdomain
+
+<Steps>
+  <Step title="Confirm the parent exists">
+    Check the `/domains` directory to verify that the parent subdomain's JSON file is already present in the repository.
+  </Step>
+  <Step title="Confirm the parent has no NS records">
+    Open the parent's JSON file and check the `record` object. If it contains `"NS"`, you cannot register a nested subdomain beneath it.
+  </Step>
+  <Step title="Fork the repository">
+    Fork [open-domains/register](https://github.com/open-domains/register) and clone it locally.
+  </Step>
+  <Step title="Create the registration file">
+    Create a file named `sub.parent.yourdomain.json` in the `/domains` directory. Set `owner.email` to the same value as in the parent's registration file.
+  </Step>
+  <Step title="Open a pull request">
+    Submit a pull request against the main repository and complete the PR checklist. Automated checks will validate the parent relationship before a reviewer looks at the PR.
+  </Step>
+</Steps>

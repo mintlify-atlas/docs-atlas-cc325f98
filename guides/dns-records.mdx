@@ -1,0 +1,253 @@
+---
+title: "DNS records"
+description: "Supported DNS record types for Open Domains registrations, with format, examples, and rules."
+---
+
+Open Domains supports a range of DNS record types. Each registration file must include a `record` object containing one or more record types. This guide covers every supported type, its format, and the rules that apply.
+
+## Supported record types
+
+The following record types are accepted: `A`, `AAAA`, `CAA`, `CNAME`, `MX`, `NS`, `SRV`, `TXT`, and `SPF`.
+
+<Warning>
+  `CNAME` cannot be combined with any other record type. If you set a `CNAME`, it must be the only record in the file.
+</Warning>
+
+<Note>
+  `NS` records are available to donors only. See the [NS records policy](/policies/ns-records) for details.
+</Note>
+
+---
+
+## A record
+
+Points your subdomain to one or more IPv4 addresses.
+
+**Rules:**
+- Values must be valid, publicly routable IPv4 addresses.
+- Private ranges are not allowed: `10.x.x.x`, `172.16–31.x.x`, `192.168.x.x`, loopback (`127.x.x.x`), and link-local (`169.254.x.x`).
+
+```json
+{
+  "record": {
+    "A": ["76.76.21.21"]
+  }
+}
+```
+
+**Use cases:** Pointing a subdomain directly to a server or hosting provider's IP address.
+
+---
+
+## AAAA record
+
+Points your subdomain to one or more IPv6 addresses.
+
+**Rules:**
+- Values must be valid, publicly routable IPv6 addresses.
+- Private ranges are not allowed: `fc::/7` (ULA), `fe80::/10` (link-local), `::1` (loopback), and `2001:db8::/32` (documentation).
+
+```json
+{
+  "record": {
+    "AAAA": ["2606:4700:3037::6815:1515"]
+  }
+}
+```
+
+**Use cases:** IPv6-enabled hosting or dual-stack setups.
+
+---
+
+## CNAME record
+
+Aliases your subdomain to another domain name.
+
+**Rules:**
+- Must be a bare hostname — do not include `https://`, `http://`, or a trailing slash.
+- Cannot be combined with any other record type.
+
+```json
+{
+  "record": {
+    "CNAME": "your-username.github.io"
+  }
+}
+```
+
+**Use cases:** GitHub Pages, Vercel, Netlify, and other platforms that provide a hostname for your deployment.
+
+---
+
+## MX record
+
+Specifies mail servers for your subdomain. Values are plain hostnames in an array.
+
+```json
+{
+  "record": {
+    "MX": ["mx1.example.com", "mx2.example.com"]
+  }
+}
+```
+
+**Use cases:** Routing email for your subdomain through a mail provider.
+
+<Note>
+  MX records must be valid hostnames, not IP addresses. Priority is managed by the order of entries.
+</Note>
+
+---
+
+## TXT record
+
+Stores arbitrary text, commonly used for domain verification and email authentication.
+
+```json
+{
+  "record": {
+    "TXT": [
+      "v=spf1 include:_spf.google.com ~all",
+      "google-site-verification=abc123"
+    ]
+  }
+}
+```
+
+**Use cases:** SPF/DKIM/DMARC email authentication, site ownership verification, and custom metadata.
+
+---
+
+## CAA record
+
+Controls which certificate authorities are permitted to issue SSL certificates for your subdomain.
+
+Each entry requires three fields:
+
+| Field | Description |
+|-------|-------------|
+| `flags` | Integer, typically `0` |
+| `tag` | `"issue"`, `"issuewild"`, or `"iodef"` |
+| `value` | The CA's domain or a reporting URL |
+
+```json
+{
+  "record": {
+    "CAA": [
+      { "flags": 0, "tag": "issue", "value": "letsencrypt.org" },
+      { "flags": 0, "tag": "issue", "value": "pki.goog" }
+    ]
+  }
+}
+```
+
+**Use cases:** Restricting certificate issuance to specific CAs for added security.
+
+---
+
+## SRV record
+
+Specifies the location of servers for specific services and protocols.
+
+Each entry requires four fields:
+
+| Field | Description |
+|-------|-------------|
+| `priority` | Lower values are preferred |
+| `weight` | Relative weight among records with the same priority |
+| `port` | The port the service listens on |
+| `target` | Hostname of the server |
+
+```json
+{
+  "record": {
+    "SRV": [
+      { "priority": 10, "weight": 60, "port": 5060, "target": "sipserver.example.com" }
+    ]
+  }
+}
+```
+
+**Use cases:** VoIP (SIP), XMPP, game servers, and other services that use SRV discovery.
+
+---
+
+## NS record
+
+Delegates DNS authority for your subdomain to external nameservers.
+
+<Warning>
+  NS records are available to donors only. Using NS records means Cloudflare proxy features (SSL, WAF, caching) will not apply to the delegated subdomain. See the [NS records policy](/policies/ns-records) and [Cloudflare proxy guide](/guides/cloudflare-proxy) for details.
+</Warning>
+
+```json
+{
+  "record": {
+    "NS": [
+      "ns1.example.com",
+      "ns2.example.com"
+    ]
+  }
+}
+```
+
+**Use cases:** Delegating a subdomain to your own DNS provider or nameservers when you need full DNS control.
+
+---
+
+## SPF record
+
+An SPF record is a specialized TXT record. You can include SPF directives inside the `TXT` array.
+
+```json
+{
+  "record": {
+    "TXT": ["v=spf1 include:_spf.google.com ~all"]
+  }
+}
+```
+
+**Use cases:** Email sender authentication to reduce spam and spoofing.
+
+---
+
+## PTR record
+
+Creates a reverse DNS pointer for your subdomain.
+
+```json
+{
+  "record": {
+    "PTR": ["mysite.is-cool.dev"]
+  }
+}
+```
+
+**Use cases:** Reverse DNS lookups, email server identification.
+
+---
+
+## Complete example
+
+A registration that uses A, MX, and TXT records together:
+
+```json
+{
+  "description": "My personal site",
+  "domain": "is-cool.dev",
+  "subdomain": "mysite",
+  "owner": {
+    "repo": "https://github.com/your-username/my-site",
+    "email": "you@example.com"
+  },
+  "record": {
+    "A": ["76.76.21.21"],
+    "MX": ["mx1.example.com", "mx2.example.com"],
+    "TXT": ["v=spf1 include:_spf.example.com ~all"]
+  }
+}
+```
+
+<Tip>
+  See the [JSON schema reference](/reference/json-schema) for the full list of required and optional fields in a registration file.
+</Tip>
